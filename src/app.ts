@@ -1,0 +1,24 @@
+import express from 'express';
+import cors from 'cors';
+import { errorHandler } from './middleware/errorHandler';
+import authRouter from './modules/auth/auth.router';
+import userRouter from './modules/user/user.router';
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Routes
+app.use('/api/auth', authRouter);
+app.use('/api/users', userRouter);
+
+// Health check
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok' });
+});
+
+// Error handler (must be last)
+app.use(errorHandler);
+
+export default app;
