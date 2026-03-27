@@ -3,6 +3,7 @@ import cors from 'cors';
 import { errorHandler } from './middleware/errorHandler';
 import authRouter from './modules/auth/auth.router';
 import userRouter from './modules/user/user.router';
+import restaurantRouter from './modules/restaurant/restaurant.router';
 
 const app = express();
 
@@ -12,6 +13,7 @@ app.use(express.json());
 // Routes
 app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
+app.use('/api/restaurants', restaurantRouter);
 
 // Health check
 app.get('/api/health', (_req, res) => {
