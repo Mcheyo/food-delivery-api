@@ -4,6 +4,7 @@ import { errorHandler } from './middleware/errorHandler';
 import authRouter from './modules/auth/auth.router';
 import userRouter from './modules/user/user.router';
 import restaurantRouter from './modules/restaurant/restaurant.router';
+import mealRouter, { restaurantMealsRouter } from './modules/meal/meal.router';
 
 const app = express();
 
@@ -14,6 +15,8 @@ app.use(express.json());
 app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
 app.use('/api/restaurants', restaurantRouter);
+app.use('/api/restaurants/:restaurantId/meals', restaurantMealsRouter);
+app.use('/api/meals', mealRouter);
 
 // Health check
 app.get('/api/health', (_req, res) => {
