@@ -13,10 +13,13 @@ export class OrderController {
     const limit = parseInt(req.query.limit as string) || 20;
     const status = req.query.status as string | undefined;
 
+    const from = req.query.from as string | undefined;
+    const to = req.query.to as string | undefined;
+
     const result = await orderService.list(
       req.user!.id,
       req.user!.role as Role,
-      { page, limit, status },
+      { page, limit, status, from, to },
     );
     res.json(result);
   }
@@ -28,6 +31,15 @@ export class OrderController {
       req.user!.role as Role,
     );
     res.json(order);
+  }
+
+  async getHistory(req: Request, res: Response) {
+    const history = await orderService.getHistory(
+      req.params.id as string,
+      req.user!.id,
+      req.user!.role as Role,
+    );
+    res.json(history);
   }
 
   async updateStatus(req: Request, res: Response) {

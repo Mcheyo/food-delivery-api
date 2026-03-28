@@ -30,6 +30,12 @@ router.get(
   asyncHandler(orderController.getById),
 );
 
+router.get(
+  '/:id/history',
+  authorize('CUSTOMER', 'OWNER', 'ADMIN'),
+  asyncHandler(orderController.getHistory),
+);
+
 router.patch(
   '/:id/status',
   authorize('CUSTOMER', 'OWNER', 'ADMIN'),

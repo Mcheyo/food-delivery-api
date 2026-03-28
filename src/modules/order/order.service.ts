@@ -119,7 +119,7 @@ export class OrderService {
     return order;
   }
 
-  async list(userId: string, userRole: Role, query: { page?: number; limit?: number; status?: string }) {
+  async list(userId: string, userRole: Role, query: { page?: number; limit?: number; status?: string; from?: string; to?: string }) {
     const page = query.page || 1;
     const limit = query.limit || 20;
     const skip = (page - 1) * limit;
@@ -135,6 +135,17 @@ export class OrderService {
 
     if (query.status) {
       where.status = query.status;
+    }
+
+    // Date range filters
+    if (query.from || query.to) {
+      where.createdAt = {};
+      if (query.from) {
+        where.createdAt.gte = new Date(query.from);
+      }
+      if (query.to) {
+        where.createdAt.lte = new Date(query.to);
+      }
     }
 
     const [orders, total] = await Promise.all([
@@ -182,6 +193,29 @@ export class OrderService {
     }
 
     return order;
+  }
+
+  async getHistory(id: string, userId: string, userRole: Role) {
+    const order = await prisma.order.findUnique({
+      where: { id },
+      include: {
+        restaurant: { select: { ownerId: true } },
+        statusHistory: { orderBy: { timestamp: 'asc' } },
+      },
+    });
+
+    if (!order) {
+      throw new AppError(404, 'Order not found');
+    }
+
+    if (userRole === 'CUSTOMER' && order.customerId !== userId) {
+      throw new AppError(403, 'Access denied');
+    }
+    if (userRole === 'OWNER' && order.restaurant.ownerId !== userId) {
+      throw new AppError(403, 'Access denied');
+    }
+
+    return order.statusHistory;
   }
 
   async updateStatus(id: string, data: UpdateStatusInput, userId: string, userRole: Role) {
