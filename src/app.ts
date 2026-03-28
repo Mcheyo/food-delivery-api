@@ -6,6 +6,7 @@ import userRouter from './modules/user/user.router';
 import restaurantRouter from './modules/restaurant/restaurant.router';
 import mealRouter, { restaurantMealsRouter } from './modules/meal/meal.router';
 import orderRouter from './modules/order/order.router';
+import couponRouter from './modules/coupon/coupon.router';
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use('/api/restaurants', restaurantRouter);
 app.use('/api/restaurants/:restaurantId/meals', restaurantMealsRouter);
 app.use('/api/meals', mealRouter);
 app.use('/api/orders', orderRouter);
+app.use('/api/coupons', couponRouter);
 
 // Health check
 app.get('/api/health', (_req, res) => {
