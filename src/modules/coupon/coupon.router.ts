@@ -8,7 +8,10 @@ import { createCouponSchema, updateCouponSchema } from './coupon.schema';
 
 const router = Router();
 
-// All coupon routes require admin
+// Customer-accessible: validate a coupon code before ordering
+router.get('/validate/:code', asyncHandler(auth), asyncHandler(couponController.validateCode));
+
+// All remaining coupon routes require admin
 router.use(asyncHandler(auth), authorize('ADMIN'));
 
 router.get('/', asyncHandler(couponController.list));

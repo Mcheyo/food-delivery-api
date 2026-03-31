@@ -62,6 +62,16 @@ export class CouponService {
     return prisma.coupon.update({ where: { id }, data });
   }
 
+  async validateCode(code: string) {
+    const coupon = await prisma.coupon.findUnique({ where: { code } });
+
+    if (!coupon || !coupon.active) {
+      throw new AppError(400, 'Invalid or inactive coupon');
+    }
+
+    return { code: coupon.code, discount: coupon.discount };
+  }
+
   async delete(id: string) {
     const coupon = await prisma.coupon.findUnique({ where: { id } });
 

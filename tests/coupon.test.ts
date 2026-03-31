@@ -155,6 +155,62 @@ describe('Coupons', () => {
     });
   });
 
+  describe('GET /api/coupons/validate/:code', () => {
+    it('should allow customer to validate an active coupon', async () => {
+      const res = await api
+        .get('/api/coupons/validate/SAVE10')
+        .set(authHeader(customerToken));
+
+      expect(res.status).toBe(200);
+      expect(res.body.code).toBe('SAVE10');
+      expect(parseFloat(res.body.discount)).toBe(15);
+    });
+
+    it('should allow owner to validate an active coupon', async () => {
+      const res = await api
+        .get('/api/coupons/validate/SAVE10')
+        .set(authHeader(ownerToken));
+
+      expect(res.status).toBe(200);
+      expect(res.body.code).toBe('SAVE10');
+    });
+
+    it('should return 400 for non-existent coupon code', async () => {
+      const res = await api
+        .get('/api/coupons/validate/DOESNOTEXIST')
+        .set(authHeader(customerToken));
+
+      expect(res.status).toBe(400);
+    });
+
+    it('should return 400 for inactive coupon', async () => {
+      // Deactivate the coupon first
+      await api
+        .patch(`/api/coupons/${couponId}`)
+        .set(authHeader(adminToken))
+        .send({ active: false });
+
+      const res = await api
+        .get('/api/coupons/validate/SAVE10')
+        .set(authHeader(customerToken));
+
+      expect(res.status).toBe(400);
+
+      // Reactivate for subsequent tests
+      await api
+        .patch(`/api/coupons/${couponId}`)
+        .set(authHeader(adminToken))
+        .send({ active: true });
+    });
+
+    it('should reject unauthenticated access', async () => {
+      const res = await api
+        .get('/api/coupons/validate/SAVE10');
+
+      expect(res.status).toBe(401);
+    });
+  });
+
   describe('DELETE /api/coupons/:id', () => {
     it('should delete a coupon', async () => {
       const createRes = await api

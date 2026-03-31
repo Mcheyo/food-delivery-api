@@ -14,6 +14,11 @@ export class CouponController {
     res.json(coupon);
   }
 
+  async validateCode(req: Request, res: Response) {
+    const result = await couponService.validateCode(req.params.code as string);
+    res.json(result);
+  }
+
   async create(req: Request, res: Response) {
     const coupon = await couponService.create(req.body);
     res.status(201).json(coupon);
